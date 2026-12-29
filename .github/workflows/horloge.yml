@@ -1,0 +1,11 @@
+name: Test horloge
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+permissions: {}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: date
