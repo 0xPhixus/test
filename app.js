@@ -163,10 +163,11 @@ function vueNotes() {
 function reglages() {
   onglets.hidden = true;
   const proprietaire = location.hostname.endsWith(".github.io") ? location.hostname.split(".")[0] : "";
-  const depot = el("input", { id: "depot", autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false", required: true, placeholder: "pseudo/nom-du-depot", value: acces?.depot || (proprietaire && proprietaire + "/") });
-  const jeton = el("input", { id: "cle", type: "password", autocomplete: "off", required: true, placeholder: "github_pat_…" });
+  const depot = el("input", { id: "depot", name: "username", autocomplete: "username", autocapitalize: "off", autocorrect: "off", spellcheck: "false", required: true, placeholder: "pseudo/nom-du-depot", value: acces?.depot || (proprietaire && proprietaire + "/") });
+  const jeton = el("input", { id: "cle", name: "password", type: "password", autocomplete: "current-password", required: true, placeholder: "github_pat_…" });
   const erreur = el("p", { class: "alerte", role: "alert" });
   const f = el("form", { novalidate: true },
+    navigator.standalone === false && el("p", { class: "alerte" }, "Tu es dans Safari. Ouvre plutôt l’app depuis son icône : la clé enregistrée ici n’y sera pas."),
     el("p", { class: "doux" }, "Colle ta clé GitHub en lecture seule. Elle reste sur cet iPhone et n’est envoyée qu’à GitHub."),
     el("label", {}, "Dépôt privé", depot), el("label", {}, "Clé", jeton), erreur,
     el("button", { type: "submit", class: "bouton" }, "Ouvrir mon planning"),
@@ -181,7 +182,10 @@ function reglages() {
     const bouton = f.querySelector("[type=submit]"); bouton.disabled = true; bouton.textContent = "Connexion…";
     await actualiser();
     if (message) { erreur.textContent = message; acces = avant; message = ""; bouton.disabled = false; bouton.textContent = "Ouvrir mon planning"; return; }
-    coffre.ecrire("acces", acces); vue = "cours"; saisie = false; dessiner();
+    coffre.ecrire("acces", acces);
+    navigator.storage?.persist?.().catch(() => {});
+    if (coffre.lire("acces")?.cle !== k) message = "La clé n’a pas pu être enregistrée. Désactive la navigation privée, sinon il faudra la remettre.";
+    vue = "cours"; saisie = false; dessiner();
   });
   saisie = true;
   page.replaceChildren(el("h1", {}, "Planning"), f);
