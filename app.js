@@ -104,7 +104,7 @@ function jourVide() {
 function grille(liste) {
   const pos = d => d.getHours() + d.getMinutes() / 60;
   const cs = liste.map(c => ({ ...c, a: pos(versDate(c.debut)), b: pos(versDate(c.fin)) })).sort((x, y) => x.a - y.a);
-  const h0 = Math.min(8, Math.floor(cs[0].a)), h1 = Math.max(17, Math.ceil(Math.max(...cs.map(c => c.b))));
+  const h0 = Math.min(8, Math.floor(cs[0].a)), h1 = Math.max(18, Math.ceil(Math.max(...cs.map(c => c.b))) + 1);
   const fins = [];  // colonnes, si deux cours se chevauchent
   for (const c of cs) { c.col = fins.findIndex(f => f <= c.a); if (c.col < 0) c.col = fins.length; fins[c.col] = c.b; }
   const n = fins.length, largeur = `(100% - var(--marge) - 14px) / ${n}`;
